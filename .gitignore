@@ -1,0 +1,18 @@
+# Compilation C
+*.o
+*.a
+*.so
+*.dSYM/
+miniRT
+a.out
+
+# Éditeur
+.vscode/
+.DS_Store
+
+# Sujet (gros binaire, dispo ailleurs)
+en.subject.pdf
+
+session.md
+steps/
+METHODE_PEDAGOGIQUE.md
