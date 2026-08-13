@@ -6,6 +6,9 @@
 miniRT
 a.out
 
+# MiniLibX (buildée localement)
+minilibx-linux/
+
 # Éditeur
 .vscode/
 .DS_Store

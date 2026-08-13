@@ -1,4 +1,4 @@
-#include "miniRT.h"
+auinclude "miniRT.h"
 
 t_vec3 vec3_new(double x, double y, double z)
 {
@@ -65,7 +65,7 @@ t_vec3 vec3_normalize(t_vec3 a)
 {
     t_vec3 final;
 
-    double len=1 / vec3_length(a);
+    double len = 1 / vec3_length(a);
 
     if (len == 0.0)
         return (vec3_new(0,0,0));
