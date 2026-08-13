@@ -1,19 +1,18 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ray.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: naly <naly@student.42.fr>                  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/08/13 10:00:00 by naly              #+#    #+#             */
+/*   Updated: 2026/08/13 10:00:00 by naly             ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "miniRT.h"
 
-double hit_sphere(t_sphere sphere, t_ray ray)
+t_vec3	ray_at(t_ray ray, double t)
 {
-    t_vec3  L;
-    double  
-
+	return (vec3_add(ray.origin, vec3_scale(t, ray.direction)));
 }
-
-t_vec3 ray_at(t_ray ray, double t)
-{
-    t_vec3 final;
-
-    final = vec3_add(ray.origin, vec3_scale(t, ray.direction));
-
-    return (final);
-}
-
-
