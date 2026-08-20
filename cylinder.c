@@ -21,12 +21,13 @@ static double	cyl_body(t_cylinder c, t_ray ray, double r, double h)
 
 	dp = vec3_sub(ray.origin, c.center);
 	k[0] = vec3_dot(ray.direction, ray.direction)
-		- pow(vec3_dot(ray.direction, c.axis), 2);
+		- vec3_dot(ray.direction, c.axis) * vec3_dot(ray.direction, c.axis);
 	k[1] = 2 * (vec3_dot(ray.direction, dp)
 			- vec3_dot(ray.direction, c.axis) * vec3_dot(dp, c.axis));
-	k[2] = vec3_dot(dp, dp) - pow(vec3_dot(dp, c.axis), 2) - r * r;
+	k[2] = vec3_dot(dp, dp) - vec3_dot(dp, c.axis) * vec3_dot(dp, c.axis)
+		- r * r;
 	disc = k[1] * k[1] - 4 * k[0] * k[2];
-	if (disc < 0 || k[0] == 0)
+	if (disc < 0 || k[0] < EPSILON)
 		return (-1.0);
 	t[0] = cyl_valid_body_t(c, ray, (-k[1] - sqrt(disc)) / (2 * k[0]), h);
 	t[1] = cyl_valid_body_t(c, ray, (-k[1] + sqrt(disc)) / (2 * k[0]), h);

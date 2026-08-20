@@ -12,11 +12,41 @@
 
 #include "miniRT.h"
 
+int	error_exit(const char *msg)
+{
+	int	i;
+
+	write(2, "Error\n", 6);
+	i = 0;
+	while (msg && msg[i])
+		i++;
+	if (i > 0)
+		write(2, msg, i);
+	write(2, "\n", 1);
+	return (1);
+}
+
 static void	init_app(t_app *app)
 {
+	int	i;
+
 	app->mlx = NULL;
 	app->win = NULL;
 	app->img.ptr = NULL;
+	app->img.low = NULL;
+	app->img.rows = NULL;
+	app->dirty = 0;
+	app->scale = 0;
+	app->row = 0;
+	game_defaults(&app->game);
+	app->budget = 70000;
+	app->menu = 0;
+	i = 0;
+	while (i < MENU_ROWS)
+		app->setting[i++] = 1;
+	i = 0;
+	while (i < ACT_COUNT)
+		app->held[i++] = 0;
 	scene_init(&app->scene);
 }
 
@@ -25,15 +55,8 @@ static int	setup_window(t_app *app)
 	app->mlx = mlx_init();
 	if (!app->mlx)
 		return (0);
-	app->win = mlx_new_window(app->mlx, WIN_W, WIN_H, "miniRT");
-	if (!app->win)
-		return (0);
-	app->img.ptr = mlx_new_image(app->mlx, WIN_W, WIN_H);
-	if (!app->img.ptr)
-		return (0);
-	app->img.addr = mlx_get_data_addr(app->img.ptr, &app->img.bpp,
-			&app->img.line_len, &app->img.endian);
-	return (1);
+	mlx_get_screen_size(app->mlx, &app->screen_w, &app->screen_h);
+	return (create_window(app, 0.66));
 }
 
 int	main(int argc, char **argv)
@@ -47,10 +70,9 @@ int	main(int argc, char **argv)
 		return (error_exit("invalid scene file"));
 	if (!setup_window(&app))
 		return (scene_free(&app.scene), error_exit("mlx init failed"));
-	render(&app);
-	mlx_hook(app.win, 2, 1L << 0, on_key, &app);
-	mlx_hook(app.win, 17, 1L << 17, on_close, &app);
-	mlx_hook(app.win, 12, 1L << 15, on_expose, &app);
+	app.scale = app.move_scale;
+	app.dirty = 1;
+	mlx_loop_hook(app.mlx, on_loop, &app);
 	mlx_loop(app.mlx);
 	return (0);
 }

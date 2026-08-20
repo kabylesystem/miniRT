@@ -35,7 +35,8 @@ double	cyl_cap_t(t_vec3 center, t_vec3 axis, t_ray ray, double r)
 	t = vec3_dot(vec3_sub(center, ray.origin), axis) / denom;
 	if (t <= EPSILON)
 		return (-1.0);
-	if (vec3_length(vec3_sub(ray_at(ray, t), center)) > r)
+	if (vec3_dot(vec3_sub(ray_at(ray, t), center),
+			vec3_sub(ray_at(ray, t), center)) > r * r)
 		return (-1.0);
 	return (t);
 }

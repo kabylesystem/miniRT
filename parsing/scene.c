@@ -29,6 +29,7 @@ void	scene_init(t_scene *scene)
 	scene->camera.fov = 0.0;
 	scene->lights = NULL;
 	scene->objects = NULL;
+	scene->monster_count = 0;
 }
 
 int	scene_add_light(t_scene *scene, t_light *light)

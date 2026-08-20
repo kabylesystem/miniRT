@@ -52,3 +52,13 @@ t_color	color_add(t_color a, t_color b)
 	res.b = clamp_channel(a.b + b.b);
 	return (res);
 }
+
+t_color	rgb(int r, int g, int b)
+{
+	t_color	c;
+
+	c.r = r;
+	c.g = g;
+	c.b = b;
+	return (c);
+}

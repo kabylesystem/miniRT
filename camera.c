@@ -12,7 +12,7 @@
 
 #include "miniRT.h"
 
-static t_vec3	pick_right(t_vec3 forward)
+t_vec3	camera_right(t_vec3 forward)
 {
 	t_vec3	up;
 
@@ -22,22 +22,25 @@ static t_vec3	pick_right(t_vec3 forward)
 	return (vec3_normalize(vec3_cross(up, forward)));
 }
 
+void	camera_setup(t_camera *cam)
+{
+	cam->right = camera_right(cam->orientation);
+	cam->up = vec3_cross(cam->orientation, cam->right);
+	cam->half_w = tan(cam->fov * acos(-1.0) / 360.0);
+	cam->half_h = cam->half_w * (double)cam->height / (double)cam->width;
+}
+
 t_ray	camera_ray(t_camera cam, int px, int py)
 {
 	t_ray	ray;
-	t_vec3	right;
-	t_vec3	up;
-	double	s[2];
+	double	u;
+	double	v;
 
-	right = pick_right(cam.orientation);
-	up = vec3_cross(cam.orientation, right);
-	s[0] = tan(cam.fov * acos(-1.0) / 360.0);
-	s[1] = s[0] * (double)WIN_H / (double)WIN_W;
-	s[0] = (2.0 * (px + 0.5) / WIN_W - 1.0) * s[0];
-	s[1] = (1.0 - 2.0 * (py + 0.5) / WIN_H) * s[1];
+	u = (2.0 * (px + 0.5) / cam.width - 1.0) * cam.half_w;
+	v = (1.0 - 2.0 * (py + 0.5) / cam.height) * cam.half_h;
 	ray.origin = cam.position;
 	ray.direction = vec3_add(cam.orientation,
-			vec3_add(vec3_scale(s[0], right), vec3_scale(s[1], up)));
+			vec3_add(vec3_scale(u, cam.right), vec3_scale(v, cam.up)));
 	ray.direction = vec3_normalize(ray.direction);
 	return (ray);
 }

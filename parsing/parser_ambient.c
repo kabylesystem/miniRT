@@ -49,7 +49,7 @@ int	parse_light_line(char **cursor, t_scene *scene)
 {
 	t_light	*light;
 
-	if (scene->light_count != 0)
+	if (!BONUS && scene->light_count != 0)
 		return (0);
 	light = malloc(sizeof(*light));
 	if (light == NULL)
