@@ -315,7 +315,6 @@ void	draw_frame(t_app *app);
 void	draw_hud(t_app *app);
 int		color_to_int(t_color c);
 t_color	color_scale(t_color c, double f);
-t_color	color_add(t_color a, t_color b);
 
 int		on_key(int key, t_app *app);
 int		on_key_release(int key, t_app *app);

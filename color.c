@@ -43,16 +43,6 @@ t_color	color_scale(t_color c, double f)
 	return (res);
 }
 
-t_color	color_add(t_color a, t_color b)
-{
-	t_color	res;
-
-	res.r = clamp_channel(a.r + b.r);
-	res.g = clamp_channel(a.g + b.g);
-	res.b = clamp_channel(a.b + b.b);
-	return (res);
-}
-
 t_color	rgb(int r, int g, int b)
 {
 	t_color	c;
