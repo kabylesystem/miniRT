@@ -6,80 +6,46 @@
 /*   By: ynabti <ynabti@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/11 16:05:52 by ynabti            #+#    #+#             */
-/*   Updated: 2026/08/12 14:38:49 by ynabti           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:00:00 by ynabti           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "miniRT.h"
 
-int	parse_sphere_line(char **cursor, t_scene *scene)
+int	parse_sphere(char **cursor, t_scene *scene)
 {
-	t_object	*object;
+	t_object	*sp;
 
-	object = malloc(sizeof(*object));
-	if (object == NULL)
+	sp = add_object(scene, SPHERE);
+	if (sp == NULL)
 		return (0);
-	object->type = OBJ_SPHERE;
-	if (parse_vec3_token(cursor, &object->data.sphere.center) == 0)
-		return (free(object), 0);
-	if (parse_double_token(cursor, &object->data.sphere.diameter) == 0)
-		return (free(object), 0);
-	if (object->data.sphere.diameter <= 0.0)
-		return (free(object), 0);
-	if (parse_color_token(cursor, &object->data.sphere.color) == 0)
-		return (free(object), 0);
-	return (scene_add_object(scene, object));
+	return (parse_vec3(cursor, &sp->pos)
+		&& parse_number(cursor, &sp->diameter) && sp->diameter > 0.0
+		&& parse_color(cursor, &sp->color));
 }
 
-int	parse_plane_line(char **cursor, t_scene *scene)
+int	parse_plane(char **cursor, t_scene *scene)
 {
-	t_object	*object;
+	t_object	*pl;
 
-	object = malloc(sizeof(*object));
-	if (object == NULL)
+	pl = add_object(scene, PLANE);
+	if (pl == NULL)
 		return (0);
-	object->type = OBJ_PLANE;
-	if (parse_vec3_token(cursor, &object->data.plane.point) == 0)
-		return (free(object), 0);
-	if (parse_vec3_token(cursor, &object->data.plane.normal) == 0)
-		return (free(object), 0);
-	object->data.plane.normal = vec3_normalize(object->data.plane.normal);
-	if (vec3_length(object->data.plane.normal) == 0.0)
-		return (free(object), 0);
-	if (parse_color_token(cursor, &object->data.plane.color) == 0)
-		return (free(object), 0);
-	return (scene_add_object(scene, object));
+	return (parse_vec3(cursor, &pl->pos)
+		&& parse_direction(cursor, &pl->dir)
+		&& parse_color(cursor, &pl->color));
 }
 
-static int	read_cylinder(char **cursor, t_cylinder *cyl)
+int	parse_cylinder(char **cursor, t_scene *scene)
 {
-	if (parse_vec3_token(cursor, &cyl->center) == 0)
-		return (0);
-	if (parse_vec3_token(cursor, &cyl->axis) == 0)
-		return (0);
-	cyl->axis = vec3_normalize(cyl->axis);
-	if (vec3_length(cyl->axis) == 0.0)
-		return (0);
-	if (parse_double_token(cursor, &cyl->diameter) == 0)
-		return (0);
-	if (parse_double_token(cursor, &cyl->height) == 0)
-		return (0);
-	if (cyl->diameter <= 0.0 || cyl->height <= 0.0)
-		return (0);
-	return (1);
-}
+	t_object	*cy;
 
-int	parse_cylinder_line(char **cursor, t_scene *scene)
-{
-	t_object	*object;
-
-	object = malloc(sizeof(*object));
-	if (object == NULL)
+	cy = add_object(scene, CYLINDER);
+	if (cy == NULL)
 		return (0);
-	object->type = OBJ_CYLINDER;
-	if (read_cylinder(cursor, &object->data.cylinder) == 0)
-		return (free(object), 0);
-	if (parse_color_token(cursor, &object->data.cylinder.color) == 0)
-		return (free(object), 0);
-	return (scene_add_object(scene, object));
+	return (parse_vec3(cursor, &cy->pos)
+		&& parse_direction(cursor, &cy->dir)
+		&& parse_number(cursor, &cy->diameter) && cy->diameter > 0.0
+		&& parse_number(cursor, &cy->height) && cy->height > 0.0
+		&& parse_color(cursor, &cy->color));
 }

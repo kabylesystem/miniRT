@@ -6,86 +6,70 @@
 /*   By: ynabti <ynabti@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/06 11:24:33 by ynabti            #+#    #+#             */
-/*   Updated: 2026/08/12 13:07:48 by ynabti           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:00:00 by ynabti           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "miniRT.h"
 
-static void	copy_bytes(char *dst, const char *src, size_t n)
-{
-	size_t	i;
-
-	i = 0;
-	while (i < n)
-	{
-		dst[i] = src[i];
-		i++;
-	}
-}
-
-static char	*grow_buffer(char *old, size_t total, size_t new_cap)
+static char	*append(char *old, size_t len, char *buf, size_t n)
 {
 	char	*res;
+	size_t	i;
 
-	res = malloc(new_cap + 1);
-	if (res == NULL)
-		return (free(old), NULL);
-	copy_bytes(res, old, total);
+	res = malloc(len + n + 1);
+	if (res != NULL)
+	{
+		i = 0;
+		while (i < len)
+		{
+			res[i] = old[i];
+			i++;
+		}
+		while (i < len + n)
+		{
+			res[i] = buf[i - len];
+			i++;
+		}
+		res[i] = '\0';
+	}
 	free(old);
 	return (res);
 }
 
-static char	*ensure_cap(char *res, size_t total, size_t *cap, size_t need)
-{
-	if (total + need <= *cap)
-		return (res);
-	*cap = *cap * 2 + need;
-	return (grow_buffer(res, total, *cap));
-}
-
 static char	*read_all(int fd)
 {
-	char	buffer[4096];
+	char	buf[4096];
 	char	*res;
-	size_t	total;
-	size_t	cap;
+	size_t	len;
 	ssize_t	n;
 
-	cap = 4096;
-	total = 0;
-	res = malloc(cap + 1);
-	if (res == NULL)
-		return (NULL);
-	n = read(fd, buffer, sizeof(buffer));
-	while (n > 0)
+	res = append(NULL, 0, buf, 0);
+	len = 0;
+	n = read(fd, buf, sizeof(buf));
+	while (res != NULL && n > 0)
 	{
-		res = ensure_cap(res, total, &cap, (size_t)n);
-		if (res == NULL)
-			return (NULL);
-		copy_bytes(res + total, buffer, (size_t)n);
-		total += (size_t)n;
-		n = read(fd, buffer, sizeof(buffer));
+		res = append(res, len, buf, n);
+		len += n;
+		n = read(fd, buf, sizeof(buf));
 	}
 	if (n < 0)
-		return (free(res), NULL);
-	res[total] = '\0';
+	{
+		free(res);
+		return (NULL);
+	}
 	return (res);
 }
 
-int	mini_rt_read_file(const char *path, char **content)
+char	*read_file(const char *path)
 {
-	int	fd;
+	int		fd;
+	char	*content;
 
-	if (content == NULL || mini_rt_has_rt_extension(path) == 0)
-		return (0);
-	*content = NULL;
 	fd = open(path, O_RDONLY);
 	if (fd < 0)
-		return (0);
-	*content = read_all(fd);
+		return (NULL);
+	content = read_all(fd);
 	close(fd);
-	if (*content == NULL)
-		return (0);
-	return (1);
+	return (content);
 }

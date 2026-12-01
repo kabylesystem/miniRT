@@ -6,96 +6,53 @@
 /*   By: ynabti <ynabti@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/19 14:12:41 by ynabti            #+#    #+#             */
-/*   Updated: 2026/08/12 18:47:03 by ynabti           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:00:00 by ynabti           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "miniRT.h"
 
-static void	fill_hit(t_object *obj, t_ray ray, double t, t_hit *hit)
+int	hit_object(t_object *obj, t_ray ray, double *t)
 {
-	hit->t = t;
-	hit->obj = obj;
-	hit->point = ray_at(ray, t);
-	if (obj->type == OBJ_SPHERE)
-	{
-		hit->normal = sphere_normal(obj->data.sphere, hit->point);
-		hit->color = obj->data.sphere.color;
-	}
-	else if (obj->type == OBJ_PLANE)
-	{
-		hit->normal = obj->data.plane.normal;
-		hit->color = obj->data.plane.color;
-		if (BONUS)
-			hit->color = checker_color(hit->point, hit->color);
-	}
-	else
-	{
-		hit->normal = cylinder_normal(obj->data.cylinder, hit->point);
-		hit->color = obj->data.cylinder.color;
-	}
-	if (vec3_dot(hit->normal, ray.direction) > 0.0)
-		hit->normal = vec3_scale(-1.0, hit->normal);
+	if (obj->type == SPHERE)
+		return (hit_sphere(obj, ray, t));
+	if (obj->type == PLANE)
+		return (hit_plane(obj, ray, t));
+	return (hit_cylinder(obj, ray, t));
 }
 
-static int	scan_list(t_object *obj, t_ray ray, t_hit *hit, int found)
+static t_vec3	object_normal(t_object *obj, t_vec3 point)
 {
-	double	t;
-
-	while (obj)
-	{
-		if (hit_object(obj, ray, &t) && (found == 0 || t < hit->t))
-		{
-			found = 1;
-			fill_hit(obj, ray, t, hit);
-		}
-		obj = obj->next;
-	}
-	return (found);
-}
-
-static int	scan_parts(t_monster *m, t_ray ray, t_hit *hit, int found)
-{
-	int			p;
-	double		t;
-	t_sphere	bound;
-
-	bound.center = m->pos;
-	bound.diameter = 2.0 * MONSTER_RADIUS * m->size;
-	if (!m->alive || !hit_sphere(bound, ray, &t))
-		return (found);
-	p = 0;
-	while (p < PART_COUNT)
-	{
-		if (hit_object(&m->parts[p], ray, &t) && (found == 0 || t < hit->t))
-		{
-			found = 1;
-			fill_hit(&m->parts[p], ray, t, hit);
-		}
-		p++;
-	}
-	return (found);
-}
-
-static int	scan_monsters(t_scene *scene, t_ray ray, t_hit *hit, int found)
-{
-	int	i;
-
-	i = 0;
-	while (i < scene->monster_count)
-	{
-		found = scan_parts(&scene->monsters[i], ray, hit, found);
-		i++;
-	}
-	return (found);
+	if (obj->type == SPHERE)
+		return (vec3_normalize(vec3_sub(point, obj->pos)));
+	if (obj->type == PLANE)
+		return (obj->dir);
+	return (cylinder_normal(obj, point));
 }
 
 int	closest_hit(t_scene *scene, t_ray ray, t_hit *hit)
 {
-	int	found;
+	t_object	*obj;
+	t_object	*closest;
+	double		t;
 
-	found = scan_list(scene->objects, ray, hit, 0);
-	if (scene->monster_count > 0)
-		found = scan_monsters(scene, ray, hit, found);
-	return (found);
+	closest = NULL;
+	obj = scene->objects;
+	while (obj)
+	{
+		if (hit_object(obj, ray, &t) && (closest == NULL || t < hit->t))
+		{
+			closest = obj;
+			hit->t = t;
+		}
+		obj = obj->next;
+	}
+	if (closest == NULL)
+		return (0);
+	hit->point = ray_at(ray, hit->t);
+	hit->normal = object_normal(closest, hit->point);
+	if (vec3_dot(hit->normal, ray.direction) > 0.0)
+		hit->normal = vec3_scale(-1.0, hit->normal);
+	hit->color = closest->color;
+	return (1);
 }

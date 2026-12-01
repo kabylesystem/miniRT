@@ -6,36 +6,50 @@
 /*   By: ynabti <ynabti@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/09 09:53:41 by ynabti            #+#    #+#             */
-/*   Updated: 2026/08/07 12:19:25 by ynabti           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:00:00 by ynabti           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "miniRT.h"
 
-int	parse_vec3_token(char **cursor, t_vec3 *value)
+int	parse_vec3(char **cursor, t_vec3 *vec)
 {
-	if (parse_double_token(cursor, &value->x) == 0)
+	double	v[3];
+
+	if (parse_triplet(cursor, v) == 0)
 		return (0);
-	if (parse_double_token(cursor, &value->y) == 0)
-		return (0);
-	if (parse_double_token(cursor, &value->z) == 0)
-		return (0);
+	*vec = vec3_new(v[0], v[1], v[2]);
 	return (1);
 }
 
-int	parse_color_token(char **cursor, t_color *color)
+int	parse_direction(char **cursor, t_vec3 *dir)
 {
-	if (parse_int_token(cursor, &color->r) == 0)
+	if (parse_vec3(cursor, dir) == 0)
 		return (0);
-	if (parse_int_token(cursor, &color->g) == 0)
+	if (fabs(dir->x) > 1.0 || fabs(dir->y) > 1.0 || fabs(dir->z) > 1.0)
 		return (0);
-	if (parse_int_token(cursor, &color->b) == 0)
+	if (vec3_length(*dir) < EPSILON)
 		return (0);
-	if (color->r < 0 || color->r > 255)
+	*dir = vec3_normalize(*dir);
+	return (1);
+}
+
+int	parse_color(char **cursor, t_color *color)
+{
+	double	v[3];
+	int		i;
+
+	if (parse_triplet(cursor, v) == 0)
 		return (0);
-	if (color->g < 0 || color->g > 255)
-		return (0);
-	if (color->b < 0 || color->b > 255)
-		return (0);
+	i = 0;
+	while (i < 3)
+	{
+		if (v[i] < 0.0 || v[i] > 255.0 || v[i] != (int)v[i])
+			return (0);
+		i++;
+	}
+	color->r = (int)v[0];
+	color->g = (int)v[1];
+	color->b = (int)v[2];
 	return (1);
 }

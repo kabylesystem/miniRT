@@ -1,23 +1,6 @@
-# Compilation C
 *.o
 *.a
-*.so
-*.dSYM/
 miniRT
-a.out
-
-# MiniLibX : sources committées, artefacts de build exclus
-minilibx-linux/obj/
+minilibx-linux/Makefile.gen
+minilibx-linux/test/Makefile.gen
 minilibx-linux/test/mlx-test
-minilibx-linux/test/*.o
-
-# Éditeur
-.vscode/
-.DS_Store
-
-# Sujet (gros binaire, dispo ailleurs)
-en.subject.pdf
-
-session.md
-steps/
-METHODE_PEDAGOGIQUE.md

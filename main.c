@@ -6,7 +6,7 @@
 /*   By: ynabti <ynabti@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/04 09:15:42 by ynabti            #+#    #+#             */
-/*   Updated: 2026/08/12 17:56:11 by ynabti           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:00:00 by ynabti           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,65 +14,52 @@
 
 int	error_exit(const char *msg)
 {
-	int	i;
-
 	write(2, "Error\n", 6);
-	i = 0;
-	while (msg && msg[i])
-		i++;
-	if (i > 0)
-		write(2, msg, i);
+	write(2, msg, str_len(msg));
 	write(2, "\n", 1);
 	return (1);
 }
 
-static void	init_app(t_app *app)
+static int	open_window(t_app *app)
 {
-	int	i;
-
-	app->mlx = NULL;
 	app->win = NULL;
-	app->img.ptr = NULL;
-	app->img.low = NULL;
-	app->img.rows = NULL;
-	app->dirty = 0;
-	app->scale = 0;
-	app->row = 0;
-	game_defaults(&app->game);
-	app->budget = 70000;
-	app->menu = 0;
-	i = 0;
-	while (i < MENU_ROWS)
-		app->setting[i++] = 1;
-	i = 0;
-	while (i < ACT_COUNT)
-		app->held[i++] = 0;
-	scene_init(&app->scene);
-}
-
-static int	setup_window(t_app *app)
-{
+	app->img = NULL;
 	app->mlx = mlx_init();
-	if (!app->mlx)
+	if (app->mlx == NULL)
 		return (0);
-	mlx_get_screen_size(app->mlx, &app->screen_w, &app->screen_h);
-	return (create_window(app, 0.66));
+	app->win = mlx_new_window(app->mlx, WIDTH, HEIGHT, "miniRT");
+	if (app->win == NULL)
+		return (0);
+	app->img = mlx_new_image(app->mlx, WIDTH, HEIGHT);
+	if (app->img == NULL)
+		return (0);
+	app->addr = mlx_get_data_addr(app->img, &app->bpp, &app->line_len,
+			&app->endian);
+	return (1);
 }
 
 int	main(int argc, char **argv)
 {
-	t_app	app;
+	t_app		app;
+	const char	*error;
 
 	if (argc != 2)
-		return (error_exit("usage: ./miniRT scene.rt"));
-	init_app(&app);
-	if (!parse_scene_file(argv[1], &app.scene))
-		return (error_exit("invalid scene file"));
-	if (!setup_window(&app))
-		return (scene_free(&app.scene), error_exit("mlx init failed"));
-	app.scale = app.move_scale;
-	app.dirty = 1;
-	mlx_loop_hook(app.mlx, on_loop, &app);
+		return (error_exit("usage: ./miniRT <scene.rt>"));
+	scene_init(&app.scene);
+	error = parse_scene_file(argv[1], &app.scene);
+	if (error != NULL)
+	{
+		scene_free(&app.scene);
+		return (error_exit(error));
+	}
+	if (open_window(&app) == 0)
+	{
+		free_app(&app);
+		return (error_exit("cannot open the window"));
+	}
+	render(&app);
+	mlx_put_image_to_window(app.mlx, app.win, app.img, 0, 0);
+	install_hooks(&app);
 	mlx_loop(app.mlx);
 	return (0);
 }

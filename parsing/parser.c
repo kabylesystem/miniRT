@@ -6,101 +6,75 @@
 /*   By: ynabti <ynabti@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/07 15:48:19 by ynabti            #+#    #+#             */
-/*   Updated: 2026/08/12 13:31:22 by ynabti           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:00:00 by ynabti           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "miniRT.h"
 
-static int	dispatch_line(char *token, char **cursor, t_scene *scene)
+static int	parse_element(char *id, char **cursor, t_scene *scene)
 {
-	if (token[0] == 'A' && token[1] == '\0')
-		return (parse_ambient_line(cursor, scene));
-	if (token[0] == 'C' && token[1] == '\0')
-		return (parse_camera_line(cursor, scene));
-	if (token[0] == 'L' && token[1] == '\0')
-		return (parse_light_line(cursor, scene));
-	if (token[0] == 's' && token[1] == 'p' && token[2] == '\0')
-		return (parse_sphere_line(cursor, scene));
-	if (token[0] == 'p' && token[1] == 'l' && token[2] == '\0')
-		return (parse_plane_line(cursor, scene));
-	if (token[0] == 'c' && token[1] == 'y' && token[2] == '\0')
-		return (parse_cylinder_line(cursor, scene));
+	if (is_same(id, "A"))
+		return (parse_ambient(cursor, scene));
+	if (is_same(id, "C"))
+		return (parse_camera(cursor, scene));
+	if (is_same(id, "L"))
+		return (parse_light(cursor, scene));
+	if (is_same(id, "sp"))
+		return (parse_sphere(cursor, scene));
+	if (is_same(id, "pl"))
+		return (parse_plane(cursor, scene));
+	if (is_same(id, "cy"))
+		return (parse_cylinder(cursor, scene));
 	return (0);
-}
-
-static void	cut_comment(char *line)
-{
-	while (*line != '\0')
-	{
-		if (*line == '#')
-		{
-			*line = '\0';
-			return ;
-		}
-		line++;
-	}
 }
 
 static int	parse_line(char *line, t_scene *scene)
 {
-	char	*cursor;
-	char	*token;
+	char	*id;
 
-	cut_comment(line);
-	cursor = line;
-	skip_spaces(&cursor);
-	if (*cursor == '\0')
+	id = next_token(&line);
+	if (id == NULL)
 		return (1);
-	token = next_token(&cursor);
-	if (token == NULL)
-		return (1);
-	if (dispatch_line(token, &cursor, scene) == 0)
+	if (parse_element(id, &line, scene) == 0)
 		return (0);
-	skip_spaces(&cursor);
-	if (*cursor != '\0')
-		return (0);
-	return (1);
+	return (next_token(&line) == NULL);
 }
 
 static int	parse_content(char *content, t_scene *scene)
 {
 	char	*line;
-	char	*end;
 
 	line = content;
-	while (*line != '\0')
+	while (*content)
 	{
-		end = line;
-		while (*end != '\0' && *end != '\n')
-			end++;
-		if (*end == '\n')
+		if (*content == '\n')
 		{
-			*end = '\0';
-			end++;
+			*content = '\0';
+			if (parse_line(line, scene) == 0)
+				return (0);
+			line = content + 1;
 		}
-		if (parse_line(line, scene) == 0)
-			return (0);
-		line = end;
+		content++;
 	}
-	return (1);
+	return (parse_line(line, scene));
 }
 
-int	parse_scene_file(const char *path, t_scene *scene)
+const char	*parse_scene_file(const char *path, t_scene *scene)
 {
 	char	*content;
-	int		status;
+	int		ok;
 
-	if (scene == NULL || mini_rt_has_rt_extension(path) == 0)
-		return (0);
-	scene_init(scene);
-	content = NULL;
-	if (mini_rt_read_file(path, &content) == 0)
-		return (scene_free(scene), 0);
-	status = parse_content(content, scene);
+	if (has_rt_extension(path) == 0)
+		return ("the scene file must have the .rt extension");
+	content = read_file(path);
+	if (content == NULL)
+		return ("cannot read the scene file");
+	ok = parse_content(content, scene);
 	free(content);
-	if (status == 0 || scene->has_ambient == 0 || scene->has_camera == 0
-		|| scene->object_count == 0)
-		return (scene_free(scene), 0);
-	return (1);
+	if (ok == 0)
+		return ("invalid element in the scene file");
+	if (!scene->has_ambient || !scene->has_camera || !scene->objects)
+		return ("the scene needs A, C and at least one object");
+	return (NULL);
 }

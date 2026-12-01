@@ -6,37 +6,29 @@
 /*   By: ynabti <ynabti@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/08 10:12:57 by ynabti            #+#    #+#             */
-/*   Updated: 2026/08/12 13:49:36 by ynabti           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:00:00 by ynabti           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "miniRT.h"
 
-void	skip_spaces(char **cursor)
+static int	is_space(char c)
 {
-	if (cursor == NULL || *cursor == NULL)
-		return ;
-	while (**cursor == ' ' || **cursor == '\t' || **cursor == '\r'
-		|| **cursor == '\n' || **cursor == '\f' || **cursor == '\v'
-		|| **cursor == ',')
-		(*cursor)++;
+	return (c == ' ' || c == '\t' || c == '\r' || c == '\v' || c == '\f');
 }
 
 char	*next_token(char **cursor)
 {
 	char	*start;
 
-	if (cursor == NULL || *cursor == NULL)
-		return (NULL);
-	skip_spaces(cursor);
+	while (is_space(**cursor))
+		(*cursor)++;
 	if (**cursor == '\0')
 		return (NULL);
 	start = *cursor;
-	while (**cursor != '\0' && **cursor != ' ' && **cursor != '\t'
-		&& **cursor != '\r' && **cursor != '\n' && **cursor != '\f'
-		&& **cursor != '\v' && **cursor != ',')
+	while (**cursor && !is_space(**cursor))
 		(*cursor)++;
-	if (**cursor != '\0')
+	if (**cursor)
 	{
 		**cursor = '\0';
 		(*cursor)++;
@@ -44,50 +36,30 @@ char	*next_token(char **cursor)
 	return (start);
 }
 
-int	parse_int_token(char **cursor, int *value)
+int	is_same(const char *a, const char *b)
 {
-	char	*tok;
-	int		i;
-	long	sign;
-	long	res;
+	int	i;
 
-	tok = next_token(cursor);
-	if (tok == NULL)
-		return (0);
 	i = 0;
-	sign = parse_sign(tok, &i);
-	if (parse_digit(tok[i]) < 0)
-		return (0);
-	res = 0;
-	while (parse_digit(tok[i]) >= 0)
-	{
-		res = res * 10 + parse_digit(tok[i]);
-		if (res * sign > INT_MAX || res * sign < INT_MIN)
-			return (0);
+	while (a[i] && a[i] == b[i])
 		i++;
-	}
-	if (tok[i] != '\0')
-		return (0);
-	*value = (int)(res * sign);
-	return (1);
+	return (a[i] == b[i]);
 }
 
-int	mini_rt_has_rt_extension(const char *path)
+int	str_len(const char *s)
 {
-	size_t	len;
+	int	len;
 
-	if (path == NULL)
-		return (0);
 	len = 0;
-	while (path[len] != '\0')
+	while (s[len])
 		len++;
-	if (len < 3)
-		return (0);
-	if (path[len - 3] != '.')
-		return (0);
-	if (path[len - 2] != 'r')
-		return (0);
-	if (path[len - 1] != 't')
-		return (0);
-	return (1);
+	return (len);
+}
+
+int	has_rt_extension(const char *path)
+{
+	int	len;
+
+	len = str_len(path);
+	return (len > 3 && path[len - 4] != '/' && is_same(path + len - 3, ".rt"));
 }
