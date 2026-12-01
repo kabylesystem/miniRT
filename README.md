@@ -57,9 +57,5 @@ Scenes in `scenes/`: `minimal.rt` (the three objects and their shadows), `demo.r
 
 We used an AI chat assistant:
 
-- to explain the math of the ray-object intersections and of the camera, which we checked against the resources above;
-- to help write and then simplify the code of the renderer and of the parser;
-- to look for norm errors, memory leaks and parser edge cases, and to write our local test script (invalid scenes, valgrind);
-- to proofread this README.
-
-We reviewed and tested every part we kept, and we can explain all of it.
+- to explain the math of the ray-object intersections and of the camera, which we checked against the resources above
+- to proofread this README
