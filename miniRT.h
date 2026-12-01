@@ -23,6 +23,7 @@
 # define HEIGHT 720
 # define EPSILON 0.000001
 # define SHADOW_BIAS 0.0001
+# define PI 3.14159265358979323846
 # define KEY_ESC 65307
 
 typedef struct s_vec3

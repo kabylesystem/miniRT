@@ -1,6 +1,6 @@
 NAME		= miniRT
 CC			= cc
-CFLAGS		= -Wall -Wextra -Werror
+CFLAGS		= -Wall -Wextra -Werror -std=c17
 MLX_DIR		= minilibx-linux
 MLX			= $(MLX_DIR)/libmlx.a
 INCLUDES	= -I. -I$(MLX_DIR)

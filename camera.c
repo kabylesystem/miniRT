@@ -21,7 +21,7 @@ void	camera_setup(t_camera *cam)
 		world_up = vec3_new(0, 0, 1);
 	cam->right = vec3_normalize(vec3_cross(world_up, cam->orientation));
 	cam->up = vec3_cross(cam->orientation, cam->right);
-	cam->half_w = tan(cam->fov * M_PI / 360.0);
+	cam->half_w = tan(cam->fov * PI / 360.0);
 	cam->half_h = cam->half_w * HEIGHT / WIDTH;
 }
 
